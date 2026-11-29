@@ -33,6 +33,28 @@
 	color: var(--text-faint);
 }
 
+.btr-pro-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+}
+
+.btr-pro-card-link {
+	font-weight: var(--font-semibold);
+}
+
+.btr-bulk-locked {
+	opacity: 0.75;
+}
+
 .btr-table {
 	width: 100%;
 	border-collapse: collapse;

@@ -72,6 +72,26 @@ export default class BasesTaskRowsPlugin extends Plugin {
 			name: 'Create a task base for the current folder',
 			callback: () => void this.createTaskBase(),
 		});
+		this.addCommand({
+			id: 'bulk-complete-tasks',
+			name: 'Complete visible or selected tasks',
+			checkCallback: (checking) => {
+				const view = this.activeTaskView();
+				if (!view) return false;
+				if (!checking) void view.runBulkAction('done');
+				return true;
+			},
+		});
+		this.addCommand({
+			id: 'bulk-move-today',
+			name: 'Move visible or selected tasks to today',
+			checkCallback: (checking) => {
+				const view = this.activeTaskView();
+				if (!view) return false;
+				if (!checking) void view.runBulkAction('today');
+				return true;
+			},
+		});
 
 		this.app.workspace.onLayoutReady(() => {
 			void this.reopenStaleBases();
@@ -120,6 +140,13 @@ export default class BasesTaskRowsPlugin extends Plugin {
 	refreshViews(): void {
 		for (const v of this.views) v.render();
 		for (const v of this.progressViews) v.render();
+	}
+
+	/** The Task rows view in the active leaf, or the most recently mounted Task rows view. */
+	activeTaskView(): TaskRowsView | null {
+		const open = [...this.views].filter((v) => v.rootEl.isConnected);
+		const activeEl = this.app.workspace.getMostRecentLeaf()?.view.containerEl ?? null;
+		return (activeEl ? open.find((v) => activeEl.contains(v.rootEl)) : null) ?? open[open.length - 1] ?? null;
 	}
 
 	/**

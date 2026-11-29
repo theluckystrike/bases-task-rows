@@ -1,7 +1,15 @@
 // Pro through GitHub Sponsors (packages/license, github.ts). product.yaml pro: holds the same values; fx check compares them.
 // Every Pro check in this plugin goes through isPro() and onProChange() below.
 import type { SponsorsConfig, SponsorsManager } from './license/index';
-import { showProNotice } from './license/github-obsidian';
+import { proNoticeKind, showProNotice } from './license/github-obsidian';
+
+export const PRO_PLUGIN_ID = 'bases-task-rows';
+
+/** Measured upgrade link routed through notemods.com/pro/go with plugin id and surface tag. */
+export function proGoUrl(surface: string): string {
+	const s = surface.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 32) || 'plugin';
+	return `https://notemods.com/pro/go?p=${PRO_PLUGIN_ID}&s=${s}`;
+}
 
 export const SPONSORS: SponsorsConfig = {
 	// Public client id of the seller's OAuth App (device flow on, no client secret anywhere).
@@ -37,7 +45,20 @@ export function onProChange(cb: () => void): () => void {
 	return source ? source.onChange(cb) : () => undefined;
 }
 
-/** Shows the shared Pro notice: the lead, then the next step for this user. A free user gets a Sponsor on GitHub button. */
-export function proNotice(lead: string): void {
-	showProNotice(source, lead);
+/** True when the user is on the free tier and not waiting on a sponsorship recheck. */
+export function canPitchPro(): boolean {
+	if (isPro()) return false;
+	return !source || proNoticeKind(source) === 'pitch';
+}
+
+/** Shows the shared Pro notice: the lead, then the next step for this user. A free user gets a Sponsor button and a /pro/go link. */
+export function proNotice(lead: string, surface = 'notice'): void {
+	const notice = showProNotice(source, lead);
+	const host = (notice as Partial<{ messageEl: HTMLElement }> | null)?.messageEl;
+	if (!host || !canPitchPro()) return;
+	host.createDiv({ cls: 'btr-pro-notice-go' }).createEl('a', {
+		cls: 'btr-pro-go',
+		text: 'See Pro options',
+		attr: { href: proGoUrl(surface), target: '_blank', rel: 'noopener' },
+	});
 }

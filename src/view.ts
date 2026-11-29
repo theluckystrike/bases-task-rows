@@ -1,6 +1,6 @@
 // The "Task rows" Bases view: one row per checklist task in the notes the base selects.
-import { BasesView, Keymap, TFile, setIcon, type BasesAllOptions, type QueryController } from 'obsidian';
-import { isPro, proNotice } from './pro';
+import { BasesView, Keymap, Notice, TFile, setIcon, type BasesAllOptions, type QueryController } from 'obsidian';
+import { canPitchPro, isPro, proGoUrl, proNotice } from './pro';
 import { FREE_LIMIT, arrangeRows, bucketOf, collectTasks, priorityText, type GroupKey, type SortKey, type StatusFilter, type TaskRow } from './rows';
 import type { TaskEdit } from './task';
 import type BasesTaskRowsPlugin from './main';
@@ -190,6 +190,15 @@ export class TaskRowsView extends BasesView {
 		const n = out.matched;
 		info.setText(out.shown < n ? `Showing ${out.shown} of ${n} tasks. Pro shows every task.` : `${n} ${n === 1 ? 'task' : 'tasks'}`);
 		if (!pro && wanted !== 'none') info.createSpan({ cls: 'btr-pro-note', text: ' Grouping is a pro feature, so the rows are not grouped.' });
+		if (!pro && out.shown < n && canPitchPro()) {
+			const card = next.createDiv({ cls: 'btr-pro-card' });
+			card.createSpan({ text: `Free shows up to ${FREE_LIMIT} tasks. Pro shows every task and adds bulk complete and bulk move to today.` });
+			card.createEl('a', {
+				cls: 'btr-pro-card-link',
+				text: 'Get Pro',
+				attr: { href: proGoUrl('task-limit'), target: '_blank', rel: 'noopener' },
+			});
+		}
 
 		const table = next.createEl('table', { cls: 'btr-table' });
 		const head = table.createEl('thead').createEl('tr');
@@ -300,7 +309,11 @@ export class TaskRowsView extends BasesView {
 		});
 		const grp = this.select(bar, 'group', GROUP_OPTIONS, s.group, 'Group by');
 		if (!s.pro) grp.addClass('btr-locked');
-		if (!s.pro) return;
+		if (!s.pro) {
+			const locked = bar.createEl('button', { cls: 'btr-bulk-locked', text: 'Bulk actions (Pro)', attr: { type: 'button' } });
+			locked.addEventListener('click', () => proNotice('Bulk complete and move to today are pro features.', 'bulk-toolbar'));
+			return;
+		}
 		const done = bar.createEl('button', { cls: 'btr-bulk-done' });
 		done.addEventListener('click', () => void this.bulk({ type: 'done', today: today() }));
 		const move = bar.createEl('button', { cls: 'btr-bulk-today' });
@@ -370,6 +383,34 @@ export class TaskRowsView extends BasesView {
 		});
 		input.addEventListener('blur', () => finish(true));
 		input.focus();
+	}
+
+	/**
+	 * Pro: completes or moves to today the selected tasks, or every visible open task when none are selected.
+	 * Returns the number of task lines written.
+	 */
+	async runBulkAction(kind: 'done' | 'today'): Promise<number> {
+		if (!isPro()) {
+			proNotice(kind === 'done' ? 'Bulk complete is a pro feature.' : 'Bulk move to today is a pro feature.', 'bulk-actions');
+			return 0;
+		}
+		const hasSelection = this.selected.size > 0;
+		const targets = hasSelection
+			? this.rows.filter((r) => this.selected.has(r.id))
+			: this.shown.map((id) => this.byId.get(id)).filter((r): r is TaskRow => r !== undefined && !r.info.done);
+		if (!targets.length) {
+			new Notice('No matching tasks to update.');
+			return 0;
+		}
+		const edit: TaskEdit = kind === 'done' ? { type: 'done', today: today() } : { type: 'today', today: today() };
+		const outcome = await this.plugin.editRows(targets, edit);
+		this.selected.clear();
+		this.schedule(0);
+		if (outcome.written > 0) {
+			const verb = kind === 'done' ? 'Completed' : 'Moved to today';
+			new Notice(`${verb}: ${outcome.written} ${outcome.written === 1 ? 'task' : 'tasks'}.`);
+		}
+		return outcome.written;
 	}
 
 	private async bulk(edit: TaskEdit): Promise<void> {

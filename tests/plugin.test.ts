@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import BasesTaskRowsPlugin, { taskBaseText } from '../src/main';
-import { isPro } from '../src/pro';
+import { canPitchPro, isPro, proGoUrl, setProSource } from '../src/pro';
+import { TaskRowsView } from '../src/view';
 import { collectTasks } from '../src/rows';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 import manifest from '../manifest.json';
@@ -110,5 +111,49 @@ describe('BasesTaskRowsPlugin', () => {
 		const out = await plugin.editRows(rowsOf(note), { type: 'open' });
 		expect(out).toEqual({ written: 0, conflicts: 0 });
 		expect(await app.vault.read(app.vault.getFileByPath('Plan.md')!)).toBe(note);
+	});
+
+	it('registers bulk commands, builds /pro/go URLs, and runs bulk complete and move-to-today on visible or selected tasks (Pro)', async () => {
+		expect(proGoUrl('task-limit')).toBe('https://notemods.com/pro/go?p=bases-task-rows&s=task-limit');
+		expect(proGoUrl('bulk-actions')).toBe('https://notemods.com/pro/go?p=bases-task-rows&s=bulk-actions');
+		const { app, plugin } = await makePlugin();
+		const commands = (plugin as unknown as { commands__: Map<string, unknown> }).commands__;
+		expect(commands.has('bases-task-rows:bulk-complete-tasks') || commands.has('bulk-complete-tasks')).toBe(true);
+		expect(commands.has('bases-task-rows:bulk-move-today') || commands.has('bulk-move-today')).toBe(true);
+		expect(canPitchPro()).toBe(true);
+
+		const container = document.createElement('div');
+		const controller = { app, config: { get: () => undefined, set: () => undefined }, data: { data: [] } };
+		const view = new TaskRowsView(controller as never, container, plugin);
+		view.rows = rowsOf(NOTE);
+		(view as unknown as { byId: Map<string, unknown> }).byId = new Map(view.rows.map((r) => [r.id, r]));
+		view.render();
+
+		// Free: bulk actions do not write.
+		expect(await view.runBulkAction('done')).toBe(0);
+		expect(await app.vault.read(app.vault.getFileByPath('Plan.md')!)).toBe(NOTE);
+		expect(container.querySelector('.btr-bulk-locked')).not.toBeNull();
+
+		// Pro: move selected task to today, then complete remaining visible tasks.
+		setProSource({ isPro: () => true, onChange: () => () => undefined, getState: () => ({ status: 'pro', lastAttemptAt: 1 }), hasToken: () => true, isChecking: () => false } as never);
+		try {
+			view.selected.add(view.rows[1]!.id);
+			const moved = await view.runBulkAction('today');
+			expect(moved).toBe(1);
+			const afterMove = await app.vault.read(app.vault.getFileByPath('Plan.md')!);
+			expect(afterMove).toContain('- [ ] Call Ana 📅 ');
+
+			// Reload rows from updated file and run bulk complete with no selection (acts on all visible open tasks).
+			view.rows = rowsOf(afterMove);
+			(view as unknown as { byId: Map<string, unknown> }).byId = new Map(view.rows.map((r) => [r.id, r]));
+			view.render();
+			const completed = await view.runBulkAction('done');
+			expect(completed).toBe(2);
+			const afterDone = await app.vault.read(app.vault.getFileByPath('Plan.md')!);
+			expect(afterDone).toContain('- [x] Pay rent');
+			expect(afterDone).toContain('- [x] Call Ana');
+		} finally {
+			setProSource(null);
+		}
 	});
 });

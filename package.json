@@ -1,6 +1,6 @@
 {
 	"name": "bases-task-rows",
-	"version": "1.5.4",
+	"version": "1.5.5",
 	"private": true,
 	"description": "Shows each checklist task in the notes a base selects as its own row, with due dates, tags and the source note, and ticks tasks from the view.",
 	"main": "main.js",
@@ -31,7 +31,7 @@
 		"@wdio/mocha-framework": "^9.32.0",
 		"esbuild": "^0.28.2",
 		"eslint": "^9.39.5",
-		"eslint-plugin-obsidianmd": "^0.4.2",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"globals": "^17.13.0",
 		"happy-dom": "^20.14.6",
 		"jiti": "^2.7.0",
