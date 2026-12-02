@@ -92,17 +92,15 @@ With Pro you can:
 
 ## Install
 
+
 In Obsidian, open Settings, then Community plugins, then Browse, and search for "Bases Task Rows". Select Install, then Enable.
 
-The plugin needs Obsidian 1.13.4 or newer with the Bases core plugin on. It was tested on desktop with Obsidian 1.13.4 and 1.14.4.
-
 ## Usage
+
 
 1. Open a folder of notes with tasks and run the command "Create a task base for the current folder". The plugin creates `Tasks.base` in that folder with a Task rows view and a Task progress view, and opens it.
 2. Or open any base, select the view menu, add a view, and choose the layout "Task rows" or "Task progress".
 3. Change the base filters to choose the notes. Change Show, Sort and the columns in the toolbar or in the view options.
-
-Both views update by themselves when a note changes.
 
 ## Pro
 
@@ -137,9 +135,16 @@ Auto adds a done date only to lines with a date.
 
 Only when you tick a box or use a Pro action. Then it changes only the box and the done date, or one date, in that one line. With Pro, a tick on a recurring task also adds one new line below it.
 
-### Which statuses count as done?
+## NoteMods Pro
 
-`x`, `X` and `-` (cancelled). Other symbols count as open. Task progress excludes cancelled tasks.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
+
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
@@ -170,7 +175,3 @@ npm test
 ## License
 
 MIT
-
-## Community
-
-Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
