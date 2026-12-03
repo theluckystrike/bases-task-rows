@@ -25,7 +25,7 @@ export function applyLineEdits(content: string, edits: readonly LineEdit[]): Edi
 	const applied: number[] = [];
 	const conflicts: number[] = [];
 	for (const e of edits) {
-		if (!Number.isInteger(e.line) || e.line < 0 || lines[e.line] !== e.expected || e.next.includes('\n')) {
+		if (!Number.isInteger(e.line) || e.line < 0 || lines[e.line] !== e.expected || e.next.includes('\n') || e.next.replace(/\r$/, '').includes('\r')) {
 			conflicts.push(e.line);
 			continue;
 		}

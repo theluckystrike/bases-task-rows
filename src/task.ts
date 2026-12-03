@@ -342,6 +342,7 @@ export function nextRecurrenceDate(rule: string, base: string | undefined): stri
 			return addDays(base as string, delta);
 		}
 	}
+	if (!Number.isFinite(n) || n <= 0) return null;
 	const k = unit === 'day' ? n : unit === 'week' ? n * 7 : 0;
 	if (k) return addDays(base as string, k);
 	if (unit === 'month') return addMonths(base as string, n);
@@ -408,7 +409,7 @@ export function nextOccurrenceLine(line: string, today: string, style: DateStyle
 	const field: DateField = info.dates.due ? 'due' : 'scheduled';
 	const base = info.dates[field];
 	if (!base) return null;
-	const whenDone = /\bwhen[ \t]+done\b/i.test(info.recurrence) && /^\d{4}-\d{2}-\d{2}$/.test(today);
+	const whenDone = /\bwhen[ \t]+done\b/i.test(info.recurrence) && isValidDate(today);
 	const next = nextRecurrenceDate(info.recurrence, whenDone ? today : base);
 	if (!next || next <= base) return null;
 	const shift = daysBetween(base, next);

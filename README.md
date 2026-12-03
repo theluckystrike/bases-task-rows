@@ -1,6 +1,6 @@
 # Bases Task Rows
 
-<a href="https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-task-rows"><img alt="Pro is 15 dollars once or 5 dollars a month on GitHub Sponsors" src="https://img.shields.io/badge/Pro-%2415%20once%20or%20%245%2Fmonth-ea4aaa?logo=githubsponsors&logoColor=white"></a>
+<a href="https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-task-rows"><img alt="Pro is 29 dollars once or 9 dollars a month on GitHub Sponsors" src="https://img.shields.io/badge/Pro-%2429%20once%20or%20%249%2Fmonth-ea4aaa?logo=githubsponsors&logoColor=white"></a>
 
 Bases Task Rows adds two views to Bases. "Task rows" shows each checklist task in the notes of a base as its own row, with its dates, priority, tags, source note and heading. Tick a box in the view and the plugin writes the change to that line. "Task progress" shows one row for each note, with its open and done task counts.
 
@@ -8,7 +8,7 @@ The view, the done box, sorting, filtering, a tag filter with a Next task column
 
 ## Quick start
 
-Paste this into a note:
+Paste this into a note.
 
 ```markdown
 - [ ] Write the report 📅 2026-11-05
@@ -46,7 +46,7 @@ The toolbar has a filter box, a Show menu, a Sort menu and a reverse button. The
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-task-rows/HEAD/docs/dataview-dates.png" alt="Tasks from meeting notes written with Dataview fields, with their due dates and priorities in the columns" width="720">
 
-The plugin reads these parts of a task line:
+The plugin reads these parts of a task line.
 
 - Dates in Tasks format: `📅` due, `⏳` scheduled, `🛫` start, `✅` done, `➕` created, `❌` cancelled.
 - The same dates as Dataview fields in square or round brackets: `due`, `scheduled`, `start`, `completion`, `created`, `cancelled`.
@@ -83,7 +83,7 @@ Group by date puts each open task under Overdue, Today, Next 7 days, Later or No
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-task-rows/HEAD/docs/bulk-actions.png" alt="Three selected rows, the Complete selected and Move selected to today buttons, and a date picker open in a due cell" width="720">
 
-With Pro you can:
+With Pro you can do the following.
 
 - Select a due date to change it. Press Enter to save, Escape to cancel. An empty date removes the due date.
 - Select the calendar button of a row to move the task to today.
@@ -106,9 +106,9 @@ In Obsidian, open Settings, then Community plugins, then Browse, and search for 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-task-rows/HEAD/docs/pro-settings.png" alt="The Pro section of the settings after sign in, with the GitHub account and the Pro status" width="720">
 
-To get Pro:
+Follow these steps to get Pro.
 
-1. Sponsor [theluckystrike on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-task-rows) with $9 a month, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor theluckystrike on GitHub Sponsors with [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=bases-task-rows) or [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-task-rows). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Bases Task Rows and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -144,7 +144,8 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 | Free | $0 | Core features with no account required |
 | NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
 
-Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
@@ -163,7 +164,7 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Report bugs in issues with your Obsidian version and a sample task line.
 
-To build from source:
+Run these commands to build from source.
 
 ```
 npm ci

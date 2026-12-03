@@ -1,5 +1,5 @@
 // Pure row logic: collect the tasks of one note, then filter, sort, group and cap them for the view.
-import { PRIORITY_NONE, parseTaskLine, splitTaskLine, type TaskInfo } from './task';
+import { PRIORITY_NONE, isValidDate, parseTaskLine, splitTaskLine, type TaskInfo } from './task';
 
 export const FREE_LIMIT = 200;
 
@@ -37,9 +37,12 @@ export function collectTasks(path: string, note: string, content: string, items:
 	const heads = [...headings].sort((a, b) => a.line - b.line);
 	const rows: TaskRow[] = [];
 	let h = -1;
-	const taskLines = items.filter((i) => typeof i.task === 'string').map((i) => i.line);
+	const taskLines = items.filter((i) => typeof i.task === 'string' && Number.isInteger(i.line) && i.line >= 0).map((i) => i.line);
 	taskLines.sort((a, b) => a - b);
+	let prevLine = -1;
 	for (const line of taskLines) {
+		if (line === prevLine) continue;
+		prevLine = line;
 		const raw = lines[line];
 		if (raw === undefined || !splitTaskLine(raw)) continue;
 		while (h + 1 < heads.length && heads[h + 1]!.line < line) h++;
@@ -67,6 +70,7 @@ const BUCKET_ORDER: Bucket[] = ['overdue', 'today', 'week', 'later', 'none', 'do
 
 /** YYYY-MM-DD plus n days, in UTC so time zones and summer time never shift the day. */
 export function addDays(day: string, n: number): string {
+	if (!isValidDate(day) || !Number.isFinite(n)) return day;
 	const [y, m, d] = day.split('-').map(Number) as [number, number, number];
 	return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
@@ -172,7 +176,8 @@ export function arrangeRows(rows: TaskRow[], o: ArrangeOptions): Arranged {
 		o.sort,
 		o.descending,
 	);
-	const capped = kept.slice(0, Math.max(0, o.limit));
+	const limit = Number.isNaN(o.limit) ? 0 : Math.max(0, o.limit);
+	const capped = kept.slice(0, limit);
 	const map = new Map<string, RowGroup>();
 	for (const row of capped) {
 		for (const [key, label] of groupKeys(row, o.group, o.today)) {

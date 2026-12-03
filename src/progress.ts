@@ -32,10 +32,11 @@ export function taskState(status: string): TaskState {
  * so one open task in 200 never reads as 100%.
  */
 export function wholePercent(done: number, total: number): number | null {
-	if (total <= 0) return null;
-	const p = Math.round((done / total) * 100);
-	if (done > 0 && p === 0) return 1;
-	if (done < total && p === 100) return 99;
+	if (!Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return null;
+	const clamped = Math.min(total, Math.max(0, done));
+	const p = Math.round((clamped / total) * 100);
+	if (clamped > 0 && p === 0) return 1;
+	if (clamped < total && p === 100) return 99;
 	return p;
 }
 
@@ -225,5 +226,6 @@ export function arrangeProgress(rows: ProgressRow[], o: ProgressOptions): Arrang
 		}
 	};
 	kept.sort((a, b) => cmp(a, b) || byName(a, b));
-	return { rows: kept.slice(0, Math.max(0, o.limit)), matched: kept.length };
+	const limit = Number.isNaN(o.limit) ? 0 : Math.max(0, o.limit);
+	return { rows: kept.slice(0, limit), matched: kept.length };
 }
