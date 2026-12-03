@@ -25,7 +25,7 @@ export const SPONSORS: SponsorsConfig = {
 
 export const PRO_UI = {
 	proSummary: 'Pro shows every task past 200, groups rows by note, heading, tag or date, edits due dates in the row, completes or moves many tasks to today at once, writes the next occurrence of a recurring task, and counts several tags in the Task progress view.',
-	priceText: 'Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.',
 };
 
 let source: SponsorsManager | null = null;
