@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type Setting, type SettingDefinitionItem } from 'obsidian';
+import { proNoticeKind, renderProValueCard, sponsorsSettingItems } from './license/github-obsidian';
 import { PRO_UI } from './pro';
 import { FREE_LIMIT } from './rows';
 import type { DateStyle, DoneDateMode } from './task';
@@ -42,6 +42,23 @@ export class BasesTaskRowsSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'bases-task-rows',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Show all tasks past 200 and group rows by note, heading, tag, or date',
+							'Edit due dates inline and bulk complete or move tasks to today',
+							'Write next recurring task occurrences and count multiple tags in Task progress',
+						],
+					});
+				},
+			},
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
 				name: 'Done date when you tick a task',
