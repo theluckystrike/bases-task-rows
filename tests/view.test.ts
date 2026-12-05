@@ -117,4 +117,29 @@ describe('TaskRowsView in the mock app', () => {
 		await new Promise((r) => setTimeout(r, 50));
 		expect(await app.vault.read(file)).toBe(`- [ ] New\n${note}`);
 	});
+
+	it('clears the search filter on Escape and exposes ARIA states on toolbar and status', async () => {
+		const { el, view } = await setup(FILES, { status: 'open' });
+		const info = el.querySelector<HTMLElement>('.btr-info')!;
+		expect(info.getAttribute('role')).toBe('status');
+		expect(info.getAttribute('aria-live')).toBe('polite');
+
+		const dir = el.querySelector<HTMLButtonElement>('button.btr-dir')!;
+		expect(dir.getAttribute('type')).toBe('button');
+		expect(dir.getAttribute('aria-pressed')).toBe('false');
+		dir.click();
+		expect(el.querySelector<HTMLButtonElement>('button.btr-dir')!.getAttribute('aria-pressed')).toBe('true');
+
+		const search = el.querySelector<HTMLInputElement>('.btr-search')!;
+		search.value = '#home';
+		search.dispatchEvent(new Event('input'));
+		expect(view.shownIds()).toEqual(['P/a.md#1']);
+
+		const freshSearch = el.querySelector<HTMLInputElement>('.btr-search')!;
+		const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		freshSearch.dispatchEvent(esc);
+		expect(esc.defaultPrevented).toBe(true);
+		expect(el.querySelector<HTMLInputElement>('.btr-search')!.value).toBe('');
+		expect(view.shownIds().length).toBe(2);
+	});
 });

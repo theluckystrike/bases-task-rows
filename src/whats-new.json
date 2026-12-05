@@ -1,9 +1,9 @@
 {
 	"id": "bases-task-rows",
 	"name": "Bases Task Rows",
-	"version": "1.5.8",
+	"version": "1.5.12",
 	"changes": [
-		"The Pro notice of Bases Task Rows now says that one payment turns on Pro in every NoteMods plugin."
+		"Press Escape in the task filter box to clear it, and toolbar sort and status controls now expose accessible ARIA states."
 	],
 	"tip": "Type #next-action in \"Count only tasks with tag\" of a Task progress view to see which project notes have no next step.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Task Rows is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

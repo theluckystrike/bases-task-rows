@@ -186,7 +186,7 @@ export class TaskRowsView extends BasesView {
 		// Build off screen, then swap in one step.
 		const next = createFragment();
 		this.renderToolbar(next, { status, sort, group: wanted, pro });
-		const info = next.createDiv({ cls: 'btr-info' });
+		const info = next.createDiv({ cls: 'btr-info', attr: { role: 'status', 'aria-live': 'polite' } });
 		const n = out.matched;
 		info.setText(out.shown < n ? `Showing ${out.shown} of ${n} tasks. Pro shows every task.` : `${n} ${n === 1 ? 'task' : 'tasks'}`);
 		if (!pro && wanted !== 'none') info.createSpan({ cls: 'btr-pro-note', text: ' Grouping is a pro feature, so the rows are not grouped.' });
@@ -286,7 +286,7 @@ export class TaskRowsView extends BasesView {
 
 	/** The calendar button, made once per pass and cloned for each row (an icon per row is slow). */
 	private todayButton(): HTMLElement {
-		const btn = createEl('button', { cls: 'clickable-icon btr-today', attr: { 'aria-label': 'Move to today' } });
+		const btn = createEl('button', { cls: 'clickable-icon btr-today', attr: { type: 'button', 'aria-label': 'Move to today' } });
 		setIcon(btn, 'calendar-check');
 		return btn;
 	}
@@ -299,10 +299,21 @@ export class TaskRowsView extends BasesView {
 			this.query = search.value;
 			this.render();
 		});
+		search.addEventListener('keydown', (evt) => {
+			if (evt.key !== 'Escape' || !this.query) return;
+			evt.preventDefault();
+			evt.stopPropagation();
+			this.query = '';
+			this.render();
+		});
 		this.select(bar, 'status', STATUS_OPTIONS, s.status, 'Show');
 		this.select(bar, ROW_SORT_KEY, SORT_OPTIONS, s.sort, 'Sort by');
-		const dir = bar.createEl('button', { cls: 'clickable-icon btr-dir', attr: { 'aria-label': 'Reverse the sort' } });
-		setIcon(dir, this.flag('descending', false) ? 'arrow-up-wide-narrow' : 'arrow-down-narrow-wide');
+		const descending = this.flag('descending', false);
+		const dir = bar.createEl('button', {
+			cls: 'clickable-icon btr-dir',
+			attr: { type: 'button', 'aria-label': 'Reverse the sort', 'aria-pressed': String(descending) },
+		});
+		setIcon(dir, descending ? 'arrow-up-wide-narrow' : 'arrow-down-narrow-wide');
 		dir.addEventListener('click', () => {
 			this.config.set('descending', !this.flag('descending', false));
 			this.render();
@@ -314,9 +325,9 @@ export class TaskRowsView extends BasesView {
 			locked.addEventListener('click', () => proNotice('Bulk complete and move to today are pro features.', 'bulk-toolbar'));
 			return;
 		}
-		const done = bar.createEl('button', { cls: 'btr-bulk-done' });
+		const done = bar.createEl('button', { cls: 'btr-bulk-done', attr: { type: 'button' } });
 		done.addEventListener('click', () => void this.bulk({ type: 'done', today: today() }));
-		const move = bar.createEl('button', { cls: 'btr-bulk-today' });
+		const move = bar.createEl('button', { cls: 'btr-bulk-today', attr: { type: 'button' } });
 		move.addEventListener('click', () => void this.bulk({ type: 'today', today: today() }));
 	}
 
@@ -367,7 +378,7 @@ export class TaskRowsView extends BasesView {
 	private editDue(cell: HTMLElement, row: TaskRow): void {
 		if (cell.querySelector('input') || !isPro()) return;
 		cell.empty();
-		const input = cell.createEl('input', { type: 'date', cls: 'btr-date-input' });
+		const input = cell.createEl('input', { type: 'date', cls: 'btr-date-input', attr: { 'aria-label': 'Due date' } });
 		input.value = row.info.dates.due ?? '';
 		let done = false;
 		const finish = (save: boolean) => {
