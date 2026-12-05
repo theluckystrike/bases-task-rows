@@ -172,7 +172,11 @@ export class TaskProgressView extends BasesView {
 
 		const next = createFragment();
 		const n = out.matched;
-		const info = next.createDiv({ cls: 'btr-info', text: out.rows.length < n ? `Showing ${out.rows.length} of ${n} notes. Pro shows every note.` : `${n} ${n === 1 ? 'note' : 'notes'}` });
+		const info = next.createDiv({
+			cls: 'btr-info',
+			text: out.rows.length < n ? `Showing ${out.rows.length} of ${n} notes. Pro shows every note.` : `${n} ${n === 1 ? 'note' : 'notes'}`,
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 		if (tagged) info.appendText(`${info.textContent?.endsWith('.') ? '' : '.'} Counting only tasks tagged ${tags.map((t) => `#${t}`).join(' or ')}.`);
 		if (ignored.length) info.createSpan({ cls: 'btr-pro-note', text: ` Several tags are a pro feature, so ${ignored.map((t) => `#${t}`).join(' ')} ${ignored.length === 1 ? 'is' : 'are'} not counted.` });
 		if (wantsOnly && !pro) info.createSpan({ cls: 'btr-pro-note', text: ' Only notes without a next task is a pro feature, so every note shows.' });

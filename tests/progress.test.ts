@@ -231,6 +231,8 @@ describe('TaskProgressView in the mock app', () => {
 		const { el, view, plugin } = await setup(files, { sort: 'note' });
 		expect(view.shownPaths().length).toBe(200);
 		expect(el.querySelector('.btr-info')!.textContent).toBe('Showing 200 of 230 notes. Pro shows every note.');
+		expect(el.querySelector('.btr-info')!.getAttribute('role')).toBe('status');
+		expect(el.querySelector('.btr-info')!.getAttribute('aria-live')).toBe('polite');
 		expect(el.querySelector('tr.btp-row td.btp-col-total')!.textContent).toBe('3');
 		(plugin.pro as unknown as { isPro: () => boolean }).isPro = () => true;
 		plugin.refreshViews();

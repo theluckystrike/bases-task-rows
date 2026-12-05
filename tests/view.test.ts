@@ -142,4 +142,20 @@ describe('TaskRowsView in the mock app', () => {
 		expect(el.querySelector<HTMLInputElement>('.btr-search')!.value).toBe('');
 		expect(view.shownIds().length).toBe(2);
 	});
+
+	it('makes Pro due-date cells keyboard-focusable and opens the inline date editor on Enter or Space', async () => {
+		const { el, plugin } = await setup(FILES);
+		(plugin.pro as unknown as { isPro: () => boolean }).isPro = () => true;
+		plugin.refreshViews();
+
+		const dueCell = el.querySelector<HTMLElement>('td.btr-editable')!;
+		expect(dueCell).not.toBeNull();
+		expect(dueCell.getAttribute('tabindex')).toBe('0');
+		expect(dueCell.getAttribute('role')).toBe('button');
+
+		const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+		dueCell.dispatchEvent(enter);
+		expect(enter.defaultPrevented).toBe(true);
+		expect(dueCell.querySelector<HTMLInputElement>('input.btr-date-input')).not.toBeNull();
+	});
 });

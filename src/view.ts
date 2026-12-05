@@ -83,6 +83,7 @@ export class TaskRowsView extends BasesView {
 		this.rootEl = containerEl.createDiv({ cls: 'btr-view' });
 		this.rootEl.addEventListener('change', (evt) => this.onTableChange(evt));
 		this.rootEl.addEventListener('click', (evt) => this.onTableClick(evt));
+		this.rootEl.addEventListener('keydown', (evt) => this.onTableKeydown(evt));
 	}
 
 	onload(): void {
@@ -268,6 +269,20 @@ export class TaskRowsView extends BasesView {
 		if (due) this.editDue(due, row);
 	}
 
+	private onTableKeydown(evt: KeyboardEvent): void {
+		if (evt.key !== 'Enter' && evt.key !== ' ') return;
+		const target = evt.target;
+		if (!target || typeof (target as HTMLElement).closest !== 'function') return;
+		const el = target as HTMLElement;
+		if (el.tagName === 'INPUT') return;
+		const due = el.closest<HTMLElement>('td.btr-editable');
+		if (!due) return;
+		const row = this.rowOf(due);
+		if (!row) return;
+		evt.preventDefault();
+		this.editDue(due, row);
+	}
+
 	private rowOf(el: HTMLElement): TaskRow | undefined {
 		const id = el.closest<HTMLElement>('tr.btr-row')?.dataset.id;
 		return id === undefined ? undefined : this.byId.get(id);
@@ -361,6 +376,8 @@ export class TaskRowsView extends BasesView {
 		const due = tr.createEl('td', { cls: `btr-col-due btr-${bucketOf(info, o.day)}`, text: info.dates.due ?? '' });
 		if (o.pro) {
 			due.addClass('btr-editable');
+			due.setAttr('tabindex', '0');
+			due.setAttr('role', 'button');
 			due.setAttr('aria-label', 'Edit the due date');
 		}
 		if (o.cols.scheduled) tr.createEl('td', { cls: 'btr-col-scheduled', text: info.dates.scheduled ?? '' });
